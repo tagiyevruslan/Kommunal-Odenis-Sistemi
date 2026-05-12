@@ -1,0 +1,205 @@
+using System;
+using System.Collections.Generic;
+
+namespace UtilityPaymentSystem
+{
+    class User
+    {
+        private int Id;
+        private string Name;
+        private string Email;
+
+        public int GetId(){return Id;}
+        public string GetName(){return Name;}
+        public string GetEmail(){return Email;}
+
+        public void SetId(int id){Id=id;}
+        public void SetName(string name){Name=name;}
+        public void SetEmail(string email){Email=email;}
+
+        public void Show()
+        {
+            Console.WriteLine(Id+" "+Name+" "+Email);
+        }
+    }
+
+    class Bill
+    {
+        private int Id;
+        private int UserId;
+        private string Type;
+        private double Amount;
+        private bool Paid;
+
+        public int GetId(){return Id;}
+        public int GetUserId(){return UserId;}
+        public string GetType(){return Type;}
+        public double GetAmount(){return Amount;}
+        public bool GetPaid(){return Paid;}
+
+        public void SetId(int id){Id=id;}
+        public void SetUserId(int id){UserId=id;}
+        public void SetType(string type){Type=type;}
+        public void SetAmount(double amount){Amount=amount;}
+        public void SetPaid(bool paid){Paid=paid;}
+
+        public void Show()
+        {
+            Console.WriteLine(Id+" "+Type+" "+Amount+" "+Paid);
+        }
+    }
+
+    class Payment
+    {
+        private int Id;
+        private int BillId;
+        private double Amount;
+
+        public int GetId(){return Id;}
+        public int GetBillId(){return BillId;}
+        public double GetAmount(){return Amount;}
+
+        public void SetId(int id){Id=id;}
+        public void SetBillId(int id){BillId=id;}
+        public void SetAmount(double amount){Amount=amount;}
+
+        public void Show()
+        {
+            Console.WriteLine(Id+" "+BillId+" "+Amount);
+        }
+    }
+
+    class DataBase
+    {
+        private List<User> users=new List<User>();
+        private List<Bill> bills=new List<Bill>();
+        private List<Payment> payments=new List<Payment>();
+
+        public void AddUser(User u){users.Add(u);}
+        public void AddBill(Bill b){bills.Add(b);}
+        public void AddPayment(Payment p){payments.Add(p);}
+
+        public List<User> GetUsers(){return users;}
+        public List<Bill> GetBills(){return bills;}
+        public List<Payment> GetPayments(){return payments;}
+
+        public Bill FindBill(int id)
+        {
+            foreach(var b in bills)
+            {
+                if(b.GetId()==id)return b;
+            }
+            return null;
+        }
+    }
+
+    class Program
+    {
+        static void Main()
+        {
+            DataBase db=new DataBase();
+
+            while(true)
+            {
+                Console.WriteLine("\n1.User");
+                Console.WriteLine("2.Bill");
+                Console.WriteLine("3.Payment");
+                Console.WriteLine("4.Users");
+                Console.WriteLine("5.Bills");
+                Console.WriteLine("6.Payments");
+                Console.WriteLine("7.Exit");
+
+                int secim=int.Parse(Console.ReadLine());
+
+                if(secim==1)
+                {
+                    User u=new User();
+
+                    Console.Write("Id:");
+                    u.SetId(int.Parse(Console.ReadLine()));
+
+                    Console.Write("Name:");
+                    u.SetName(Console.ReadLine());
+
+                    Console.Write("Email:");
+                    u.SetEmail(Console.ReadLine());
+
+                    db.AddUser(u);
+                }
+
+                else if(secim==2)
+                {
+                    Bill b=new Bill();
+
+                    Console.Write("Bill Id:");
+                    b.SetId(int.Parse(Console.ReadLine()));
+
+                    Console.Write("User Id:");
+                    b.SetUserId(int.Parse(Console.ReadLine()));
+
+                    Console.Write("Type:");
+                    b.SetType(Console.ReadLine());
+
+                    Console.Write("Amount:");
+                    b.SetAmount(double.Parse(Console.ReadLine()));
+
+                    b.SetPaid(false);
+
+                    db.AddBill(b);
+                }
+
+                else if(secim==3)
+                {
+                    Console.Write("Bill Id:");
+                    int id=int.Parse(Console.ReadLine());
+
+                    Bill b=db.FindBill(id);
+
+                    if(b!=null)
+                    {
+                        Payment p=new Payment();
+
+                        p.SetId(db.GetPayments().Count+1);
+                        p.SetBillId(b.GetId());
+                        p.SetAmount(b.GetAmount());
+
+                        b.SetPaid(true);
+
+                        db.AddPayment(p);
+
+                        Console.WriteLine("Paid");
+                    }
+                }
+
+                else if(secim==4)
+                {
+                    foreach(var u in db.GetUsers())
+                    {
+                        u.Show();
+                    }
+                }
+
+                else if(secim==5)
+                {
+                    foreach(var b in db.GetBills())
+                    {
+                        b.Show();
+                    }
+                }
+
+                else if(secim==6)
+                {
+                    foreach(var p in db.GetPayments())
+                    {
+                        p.Show();
+                    }
+                }
+
+                else if(secim==7)
+                {
+                    break;
+                }
+            }
+        }
+    }
+}
